@@ -1,0 +1,238 @@
+using System;
+
+namespace ArbolBinarioDemo
+{
+    /*
+     * Proyecto: Árbol Binario en C#
+     * Estudiante: Erika Tipantuña
+     * Materia: Estructura de Datos
+     * Descripción:
+     * Este programa implementa un Árbol Binario de Búsqueda (ABB),
+     * que permite insertar, buscar, recorrer y eliminar nodos.
+     * Además, cuenta con un menú interactivo para el usuario.
+     */
+
+    // -------------------- Clase Nodo --------------------
+    // Representa cada elemento del árbol con un valor y
+    // referencias a sus nodos hijo izquierdo y derecho.
+    public class Nodo
+    {
+        public int Dato;
+        public Nodo Izquierdo;
+        public Nodo Derecho;
+
+        public Nodo(int dato)
+        {
+            Dato = dato;
+            Izquierdo = null;
+            Derecho = null;
+        }
+    }
+
+    // -------------------- Clase Árbol Binario --------------------
+    // Contiene los métodos principales para trabajar con el árbol.
+    public class ArbolBinario
+    {
+        private Nodo raiz;
+
+        public ArbolBinario()
+        {
+            raiz = null;
+        }
+
+        // ---- Insertar un nuevo nodo en el árbol ----
+        public void Insertar(int dato)
+        {
+            raiz = InsertarRec(raiz, dato);
+        }
+
+        private Nodo InsertarRec(Nodo nodo, int dato)
+        {
+            if (nodo == null)
+                return new Nodo(dato);
+
+            if (dato < nodo.Dato)
+                nodo.Izquierdo = InsertarRec(nodo.Izquierdo, dato);
+            else if (dato > nodo.Dato)
+                nodo.Derecho = InsertarRec(nodo.Derecho, dato);
+
+            return nodo;
+        }
+
+        // ---- Recorridos ----
+        // Inorden: izquierda - raíz - derecha
+        public void Inorden() { InordenRec(raiz); Console.WriteLine(); }
+        private void InordenRec(Nodo nodo)
+        {
+            if (nodo != null)
+            {
+                InordenRec(nodo.Izquierdo);
+                Console.Write(nodo.Dato + " ");
+                InordenRec(nodo.Derecho);
+            }
+        }
+
+        // Preorden: raíz - izquierda - derecha
+        public void Preorden() { PreordenRec(raiz); Console.WriteLine(); }
+        private void PreordenRec(Nodo nodo)
+        {
+            if (nodo != null)
+            {
+                Console.Write(nodo.Dato + " ");
+                PreordenRec(nodo.Izquierdo);
+                PreordenRec(nodo.Derecho);
+            }
+        }
+
+        // Postorden: izquierda - derecha - raíz
+        public void Postorden() { PostordenRec(raiz); Console.WriteLine(); }
+        private void PostordenRec(Nodo nodo)
+        {
+            if (nodo != null)
+            {
+                PostordenRec(nodo.Izquierdo);
+                PostordenRec(nodo.Derecho);
+                Console.Write(nodo.Dato + " ");
+            }
+        }
+
+        // ---- Buscar un nodo en el árbol ----
+        public bool Buscar(int dato)
+        {
+            return BuscarRec(raiz, dato);
+        }
+
+        private bool BuscarRec(Nodo nodo, int dato)
+        {
+            if (nodo == null)
+                return false;
+
+            if (dato == nodo.Dato)
+                return true;
+
+            return dato < nodo.Dato ? BuscarRec(nodo.Izquierdo, dato) : BuscarRec(nodo.Derecho, dato);
+        }
+
+        // ---- Eliminar un nodo del árbol ----
+        public void Eliminar(int dato)
+        {
+            raiz = EliminarRec(raiz, dato);
+        }
+
+        private Nodo EliminarRec(Nodo nodo, int dato)
+        {
+            if (nodo == null) return nodo;
+
+            if (dato < nodo.Dato)
+                nodo.Izquierdo = EliminarRec(nodo.Izquierdo, dato);
+            else if (dato > nodo.Dato)
+                nodo.Derecho = EliminarRec(nodo.Derecho, dato);
+            else
+            {
+                // Caso 1: nodo sin hijos
+                if (nodo.Izquierdo == null && nodo.Derecho == null)
+                    return null;
+
+                // Caso 2: un hijo
+                if (nodo.Izquierdo == null)
+                    return nodo.Derecho;
+                else if (nodo.Derecho == null)
+                    return nodo.Izquierdo;
+
+                // Caso 3: dos hijos -> buscar sucesor (mínimo en el subárbol derecho)
+                nodo.Dato = Minimo(nodo.Derecho);
+                nodo.Derecho = EliminarRec(nodo.Derecho, nodo.Dato);
+            }
+            return nodo;
+        }
+
+        // Obtener el valor mínimo (para reemplazar al eliminado con 2 hijos)
+        private int Minimo(Nodo nodo)
+        {
+            int min = nodo.Dato;
+            while (nodo.Izquierdo != null)
+            {
+                min = nodo.Izquierdo.Dato;
+                nodo = nodo.Izquierdo;
+            }
+            return min;
+        }
+    }
+
+    // -------------------- Programa Principal --------------------
+    // Contiene el menú que permite al usuario interactuar con el árbol.
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            ArbolBinario arbol = new ArbolBinario();
+            int opcion;
+
+            do
+            {
+                Console.WriteLine("\n======= MENÚ DEL ÁRBOL BINARIO =======");
+                Console.WriteLine("Estudiante: Erika Tipantuña");
+                Console.WriteLine("--------------------------------------");
+                Console.WriteLine("1. Insertar un nuevo número en el árbol");
+                Console.WriteLine("2. Mostrar recorrido INORDEN (izquierda - raíz - derecha)");
+                Console.WriteLine("3. Mostrar recorrido PREORDEN (raíz - izquierda - derecha)");
+                Console.WriteLine("4. Mostrar recorrido POSTORDEN (izquierda - derecha - raíz)");
+                Console.WriteLine("5. Buscar un número en el árbol");
+                Console.WriteLine("6. Eliminar un número del árbol");
+                Console.WriteLine("0. Salir del programa");
+                Console.WriteLine("--------------------------------------");
+                Console.Write("Seleccione una opción: ");
+                opcion = int.Parse(Console.ReadLine());
+
+                switch (opcion)
+                {
+                    case 1:
+                        Console.Write("Ingrese el número que desea insertar: ");
+                        int dato = int.Parse(Console.ReadLine());
+                        arbol.Insertar(dato);
+                        Console.WriteLine($"✔ El número {dato} fue insertado correctamente.");
+                        break;
+
+                    case 2:
+                        Console.Write("Recorrido INORDEN: ");
+                        arbol.Inorden();
+                        break;
+
+                    case 3:
+                        Console.Write("Recorrido PREORDEN: ");
+                        arbol.Preorden();
+                        break;
+
+                    case 4:
+                        Console.Write("Recorrido POSTORDEN: ");
+                        arbol.Postorden();
+                        break;
+
+                    case 5:
+                        Console.Write("Ingrese el número que desea buscar: ");
+                        int buscar = int.Parse(Console.ReadLine());
+                        Console.WriteLine(arbol.Buscar(buscar)
+                            ? $"✔ El número {buscar} SÍ se encuentra en el árbol."
+                            : $"✘ El número {buscar} NO está en el árbol.");
+                        break;
+
+                    case 6:
+                        Console.Write("Ingrese el número que desea eliminar: ");
+                        int eliminar = int.Parse(Console.ReadLine());
+                        arbol.Eliminar(eliminar);
+                        Console.WriteLine($"✔ Si el número {eliminar} existía, ya fue eliminado.");
+                        break;
+
+                    case 0:
+                        Console.WriteLine("👋 Saliendo del programa... ¡Gracias, Erika Tipantuña!");
+                        break;
+
+                    default:
+                        Console.WriteLine("⚠ Opción no válida. Intente nuevamente.");
+                        break;
+                }
+            } while (opcion != 0);
+        }
+    }
+}
+
